@@ -36,6 +36,9 @@ export const DevPermissions: string[] = [
   'update:permission',
   'delete:permission',
 
+  /* ROLE PERMISSIONS */
+  'read:role-permission',
+
   /* PRODUCTS */
   'create:product',
   'read:product',

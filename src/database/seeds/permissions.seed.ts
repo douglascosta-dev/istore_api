@@ -45,6 +45,12 @@ export async function runPermissionsSeeds() {
     'update:permission',
     'delete:permission',
 
+    /* ROLE PERMISSIONS */
+    'create:role-permission',
+    'read:role-permission',
+    'update:role-permission',
+    'delete:role-permission',
+
     /* PRODUCTS */
     'create:product',
     'read:product',
