@@ -26,6 +26,41 @@ describe('Categories (e2e)', () => {
     expect(stored.order).toBe(body.order);
   });
 
+  it('returns the second page and metadata for the filtered categories', async () => {
+    const name = 'E2E pagination';
+    const matching = Array.from({ length: 65 }, (_, index) => ({
+      name: `${name} ${index + 1}`,
+      enabled: true,
+      order: index + 1,
+    }));
+    await app.database().getRepository(Category).insert([
+      ...matching,
+      { name: 'Unrelated category', enabled: true, order: 1 },
+    ]);
+
+    const response = await app
+      .http()
+      .get('/categories')
+      .query({ name, page: 2, limit: 30 })
+      .expect(200);
+
+    const { data, meta } = response.body as {
+      data: { name: string }[];
+      meta: unknown;
+    };
+    expect(data.map((category) => category.name)).toEqual(
+      matching.slice(30, 60).map((category) => category.name),
+    );
+    expect(meta).toEqual({
+      total: 65,
+      page: 2,
+      limit: 30,
+      totalPages: 3,
+      hasPreviousPage: true,
+      hasNextPage: true,
+    });
+  });
+
   it('returns 404 when the linked image does not exist', async () => {
     await app
       .http()

@@ -33,7 +33,11 @@ export class RoleService {
 
     const [data, total] = await qb.getManyAndCount();
 
-    const roles = buildPaginatedResponse(data, total, page, safeLimit);
+    const roles = buildPaginatedResponse(data, {
+      page,
+      limit: safeLimit,
+      total,
+    });
 
     if (roles) return roles;
     throw new HttpException('Nenhuma role encontrada!', HttpStatus.NOT_FOUND);
@@ -63,7 +67,11 @@ export class RoleService {
 
     const [data, total] = await qb.getManyAndCount();
 
-    const roleUsers = buildPaginatedResponse(data, total, page, safeLimit);
+    const roleUsers = buildPaginatedResponse(data, {
+      page,
+      limit: safeLimit,
+      total,
+    });
 
     if (roleUsers) return roleUsers;
 

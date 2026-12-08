@@ -42,7 +42,11 @@ export class CategoryService {
     qb.skip(skip).take(safeLimit);
 
     const [data, total] = await qb.getManyAndCount();
-    const categories = buildPaginatedResponse(data, total, page, safeLimit);
+    const categories = buildPaginatedResponse(data, {
+      page,
+      limit: safeLimit,
+      total,
+    });
 
     if (!categories)
       throw new HttpException(
