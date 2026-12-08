@@ -187,27 +187,66 @@ A pasta [http/](http/) também contém arquivos `.http` para testes rápidos via
 
 ## Testes
 
+A suíte usa Jest. Execute os comandos na raiz do projeto após instalar as
+dependências.
+
+### Testes unitários
+
+Os arquivos `src/**/*.spec.ts` testam os serviços com dependências simuladas,
+como os repositórios do TypeORM. Os testes unitários rodam sem PostgreSQL e sem
+iniciar a API.
+
 ```bash
-# unitários
+# Executar a suíte unitária
 npm run test
 
-# watch
+# Reexecutar os testes conforme os arquivos mudam
 npm run test:watch
 
-# cobertura
+# Gerar o relatório de cobertura dos testes unitários
 npm run test:cov
 
-# end-to-end
-npm run test:e2e
+# Executar apenas os testes unitários de autenticação
+npm run test -- --runTestsByPath src/modules/auth/auth.service.spec.ts
 ```
 
-Os testes e2e usam o PostgreSQL configurado em `.env`. É preciso ter o cliente
-`psql` no PATH e acesso ao banco administrativo `postgres` com um usuário
-capaz de criar e remover bancos e atribuir a propriedade a `DB_USERNAME`.
-Por padrão, o `psql` usa o usuário `postgres` e a conexão local. Se necessário,
-configure `PGUSER`, `PGHOST` e `PGPORT` para o mesmo servidor PostgreSQL da API.
-O comando cria um banco `istore_e2e_*`, executa migrations e seeds e remove o
-banco temporário ao final da suíte.
+O relatório de cobertura fica em `coverage/`.
+
+### Testes end-to-end
+
+Os arquivos `test/*.e2e-spec.ts` enviam requisições HTTP com Supertest para uma
+instância NestJS conectada a um PostgreSQL real. Eles exercitam rotas,
+validação, autenticação, permissões e persistência. O Jest inicia e encerra
+a aplicação durante a execução.
+
+Antes de rodar a suíte, confirme os requisitos do PostgreSQL.
+
+- O servidor deve estar em execução e o comando `psql` deve estar disponível no
+  PATH.
+- Configure `DB_HOST`, `DB_PORT`, `DB_USERNAME` e `DB_PASSWORD` no `.env`. O
+  usuário de `DB_USERNAME` deve existir e será o proprietário do banco de teste.
+- O `psql` precisa conectar ao banco administrativo `postgres` no mesmo servidor,
+  com uma conta capaz de criar e remover bancos e atribuir sua propriedade a
+  `DB_USERNAME`. Por padrão, o runner usa o usuário `postgres` e a conexão local
+  padrão do `psql`. Se necessário, ajuste `PGUSER`, `PGHOST` e `PGPORT`. Como a
+  conexão é feita sem prompt, configure a autenticação previamente, por exemplo
+  em `.pgpass`.
+
+```bash
+# Conferir a conexão que o runner usa para criar o banco
+psql -X -w -U "${PGUSER:-postgres}" -d postgres -c 'SELECT current_user;'
+
+# Executar todos os testes e2e
+npm run test:e2e
+
+# Executar somente os testes e2e de autenticação
+npm run test:e2e -- --runTestsByPath test/auth.e2e-spec.ts
+```
+
+Cada execução cria um banco `istore_e2e_*`, aplica as migrations, roda os seeds
+e gera chaves JWT para os testes. Ao final da suíte, o Jest remove o banco
+temporário. Durante a execução, a aplicação usa o nome desse banco no lugar
+de `DB_NAME`, preservando o banco de desenvolvimento.
 
 ## Scripts disponíveis
 
@@ -222,3 +261,6 @@ banco temporário ao final da suíte.
 | `npm run migration:run` | Aplica migrations pendentes                |
 | `npm run seed`          | Roda os seeds do banco                     |
 | `npm run test`          | Roda os testes unitários                   |
+| `npm run test:watch`    | Reexecuta os testes unitários durante a edição |
+| `npm run test:cov`      | Gera o relatório de cobertura unitária     |
+| `npm run test:e2e`      | Roda os testes HTTP em um PostgreSQL temporário |
