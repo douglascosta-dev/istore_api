@@ -47,9 +47,7 @@ export class AuthController {
   @ApiResponse({ status: 401, description: 'E-mail ou senha inválidos' })
   async login(@Request() req: UserResquest): Promise<TokenResponse> {
     const user: UserResponse = req.user;
-    const token: TokenResponse = await this.authService.login(user);
-    console.log('Deu certo: ', token);
-    return token;
+    return this.authService.login(user);
   }
 
   @UseGuards(AuthGuard('jwt'))
