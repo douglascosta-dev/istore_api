@@ -47,7 +47,11 @@ export class UserService {
     qb.skip(skip).take(safeLimit);
 
     const [data, total] = await qb.getManyAndCount();
-    const users = buildPaginatedResponse(data, total, page, safeLimit);
+    const users = buildPaginatedResponse(data, {
+      page,
+      limit: safeLimit,
+      total,
+    });
     if (!users)
       throw new HttpException(
         'Nenhum usuário encontrado',

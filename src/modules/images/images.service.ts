@@ -27,12 +27,11 @@ export class ImageService {
     }
     qb.skip(skip).take(safeLimit);
     const [data, total] = await qb.getManyAndCount();
-    const images: PaginatedResponse<Image> = buildPaginatedResponse(
-      data,
-      total,
+    const images: PaginatedResponse<Image> = buildPaginatedResponse(data, {
       page,
-      safeLimit,
-    );
+      limit: safeLimit,
+      total,
+    });
     if (!images)
       throw new HttpException(
         'Nenhuma imagem encontrada',

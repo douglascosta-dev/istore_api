@@ -37,7 +37,11 @@ export class CellphoneService {
     qb.skip(skip).take(safeLimit);
 
     const [data, total] = await qb.getManyAndCount();
-    const cellphones = buildPaginatedResponse(data, total, page, safeLimit);
+    const cellphones = buildPaginatedResponse(data, {
+      page,
+      limit: safeLimit,
+      total,
+    });
 
     if (!cellphones)
       throw new HttpException(
@@ -68,7 +72,11 @@ export class CellphoneService {
     qb.skip(skip).take(safeLimit);
 
     const [data, total] = await qb.getManyAndCount();
-    const cellphones = buildPaginatedResponse(data, total, page, safeLimit);
+    const cellphones = buildPaginatedResponse(data, {
+      page,
+      limit: safeLimit,
+      total,
+    });
 
     if (!cellphones)
       throw new HttpException(

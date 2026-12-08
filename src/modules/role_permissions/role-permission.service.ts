@@ -45,12 +45,11 @@ export class RolePermissionService {
 
     const [data, total] = await qb.getManyAndCount();
 
-    const rolePermissions = buildPaginatedResponse(
-      data,
+    const rolePermissions = buildPaginatedResponse(data, {
       page,
-      safeLimit,
+      limit: safeLimit,
       total,
-    );
+    });
 
     if (!rolePermissions)
       throw new HttpException(

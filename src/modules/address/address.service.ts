@@ -59,7 +59,11 @@ export class AddressService {
     qb.skip(skip).take(safeLimit);
 
     const [data, total] = await qb.getManyAndCount();
-    const address = buildPaginatedResponse(data, total, page, safeLimit);
+    const address = buildPaginatedResponse(data, {
+      page,
+      limit: safeLimit,
+      total,
+    });
 
     if (address) return address;
 
