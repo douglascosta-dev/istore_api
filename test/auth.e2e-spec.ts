@@ -6,31 +6,26 @@ describe('Auth (e2e)', () => {
 
   it('logs in and accepts the issued refresh token', async () => {
     const user = await app.createUser();
-    const log = jest.spyOn(console, 'log').mockImplementation(() => undefined);
 
-    try {
-      const login = await app
-        .http()
-        .post('/auth/login')
-        .send({ email: user.email, password })
-        .expect(201);
-      const { accessToken, refreshToken } = login.body as TokenResponse;
-      expect(typeof accessToken).toBe('string');
-      expect(typeof refreshToken).toBe('string');
+    const login = await app
+      .http()
+      .post('/auth/login')
+      .send({ email: user.email, password })
+      .expect(201);
+    const { accessToken, refreshToken } = login.body as TokenResponse;
+    expect(typeof accessToken).toBe('string');
+    expect(typeof refreshToken).toBe('string');
 
-      const refreshed = await app
-        .http()
-        .post('/auth/refresh-token')
-        .auth(accessToken, { type: 'bearer' })
-        .send({ refreshToken })
-        .expect(201);
-      expect(refreshed.body).toEqual({
-        accessToken: expect.any(String) as string,
-        refreshToken: expect.any(String) as string,
-      });
-    } finally {
-      log.mockRestore();
-    }
+    const refreshed = await app
+      .http()
+      .post('/auth/refresh-token')
+      .auth(accessToken, { type: 'bearer' })
+      .send({ refreshToken })
+      .expect(201);
+    expect(refreshed.body).toEqual({
+      accessToken: expect.any(String) as string,
+      refreshToken: expect.any(String) as string,
+    });
   });
 
   it('rejects an incorrect password', async () => {

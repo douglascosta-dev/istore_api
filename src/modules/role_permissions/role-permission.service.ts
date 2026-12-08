@@ -129,7 +129,7 @@ export class RolePermissionService {
         role: { name: roleName },
         permission: { name: permissionName },
       },
-      relations: ['roles', 'permissions'],
+      relations: ['role', 'permission'],
     });
     return !!rolePermission;
   }

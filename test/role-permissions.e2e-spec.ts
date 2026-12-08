@@ -5,7 +5,7 @@ import { missingId, useE2eApp } from './e2e-app';
 describe('Role permissions (e2e)', () => {
   const app = useE2eApp();
 
-  it('creates and reads the link between a role and a permission', async () => {
+  it('lets an admin create a link and a developer read it', async () => {
     const role = await app
       .database()
       .getRepository(Role)
@@ -14,14 +14,21 @@ describe('Role permissions (e2e)', () => {
       .database()
       .getRepository(Permission)
       .save({ name: 'read:e2e-support' });
+    const adminToken = await app.adminToken();
     const response = await app
       .http()
       .post('/role-permissions')
+      .auth(adminToken, { type: 'bearer' })
       .send({ roleId: role.id, permissionId: permission.id })
       .expect(201);
     const { id } = response.body as { id: string };
 
-    const fetched = await app.http().get(`/role-permissions/${id}`).expect(200);
+    const devToken = await app.tokenForRole('dev');
+    const fetched = await app
+      .http()
+      .get(`/role-permissions/${id}`)
+      .auth(devToken, { type: 'bearer' })
+      .expect(200);
     expect(fetched.body).toMatchObject({
       id,
       role: { id: role.id },
@@ -33,7 +40,35 @@ describe('Role permissions (e2e)', () => {
     await app
       .http()
       .post('/role-permissions')
+      .auth(await app.adminToken(), { type: 'bearer' })
       .send({ roleId: missingId, permissionId: missingId })
       .expect(404);
+  });
+
+  it('requires a token to read permission assignments', async () => {
+    await app.http().get('/role-permissions').expect(401);
+  });
+
+  it('denies a developer writes to permission assignments', async () => {
+    const token = await app.tokenForRole('dev');
+    const body = { roleId: missingId, permissionId: missingId };
+
+    await app
+      .http()
+      .post('/role-permissions')
+      .auth(token, { type: 'bearer' })
+      .send(body)
+      .expect(401);
+    await app
+      .http()
+      .patch(`/role-permissions/${missingId}`)
+      .auth(token, { type: 'bearer' })
+      .send(body)
+      .expect(401);
+    await app
+      .http()
+      .delete(`/role-permissions/${missingId}`)
+      .auth(token, { type: 'bearer' })
+      .expect(401);
   });
 });

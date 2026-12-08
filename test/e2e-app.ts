@@ -68,12 +68,12 @@ export function useE2eApp() {
       });
   }
 
-  async function adminToken() {
-    const admin = await createUser();
+  async function tokenForRole(roleName: string) {
+    const user = await createUser(roleName);
     return application()
       .get(JwtService)
       .sign(
-        { id: admin.id, email: admin.email, role: admin.role.name },
+        { id: user.id, email: user.email, role: user.role.name },
         { secret: process.env.JWT_ACCESS, expiresIn: '15m' },
       );
   }
@@ -82,6 +82,7 @@ export function useE2eApp() {
     http: () => request(application().getHttpServer()),
     database,
     createUser,
-    adminToken,
+    adminToken: () => tokenForRole('admin'),
+    tokenForRole,
   };
 }

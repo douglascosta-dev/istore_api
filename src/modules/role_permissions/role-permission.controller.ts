@@ -8,8 +8,15 @@ import {
   Patch,
   Post,
   Query,
+  UseGuards,
 } from '@nestjs/common';
-import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiParam,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 import { RolePermissionResponse } from './dto/role-permission.response';
 import { RolePermissionService } from './role-permission.service';
 import { plainToInstance } from 'class-transformer';
@@ -17,12 +24,22 @@ import { CreateRolePermissionDto } from './dto/create-role-permission.dto';
 import { FindRolePermissionQueryDTO } from './dto/find-role-permission-query.dto';
 import { PaginatedResponse } from 'src/common/interfaces/paginated-response.interface';
 import { UpdateRolePermissionDTO } from './dto/update-role-permission.dto';
+import { JwtGuard } from 'src/common/guards/jwt.guard';
+import { PermissionGuard } from 'src/common/guards/permission.guard';
+import { RequirePermissions } from 'src/common/decorators/role-permission.decorator';
 
 @ApiTags('Role Permissions')
+@ApiBearerAuth()
+@ApiResponse({
+  status: 401,
+  description: 'Token ausente, inválido ou sem a permissão exigida',
+})
+@UseGuards(JwtGuard, PermissionGuard)
 @Controller('role-permissions')
 export class RolePermissionController {
   constructor(private readonly rolePermissionService: RolePermissionService) {}
 
+  @RequirePermissions('read:role-permission')
   @Get()
   @ApiOperation({
     summary: 'Listar permissões vinculadas às roles com paginação',
@@ -46,6 +63,7 @@ export class RolePermissionController {
     };
   }
 
+  @RequirePermissions('read:role-permission')
   @Get(':id')
   @ApiOperation({
     summary: 'Buscar associação role-permissão por ID',
@@ -67,6 +85,7 @@ export class RolePermissionController {
     });
   }
 
+  @RequirePermissions('create:role-permission')
   @Post()
   @ApiOperation({
     summary: 'Vincular permissão a uma role',
@@ -91,6 +110,7 @@ export class RolePermissionController {
     });
   }
 
+  @RequirePermissions('update:role-permission')
   @Patch(':id')
   @ApiOperation({
     summary: 'Atualizar vínculo role-permissão',
@@ -114,6 +134,7 @@ export class RolePermissionController {
     });
   }
 
+  @RequirePermissions('delete:role-permission')
   @Delete(':id')
   @ApiOperation({
     summary: 'Remover vínculo role-permissão',
