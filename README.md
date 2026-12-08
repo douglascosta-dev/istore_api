@@ -201,6 +201,14 @@ npm run test:cov
 npm run test:e2e
 ```
 
+Os testes e2e usam o PostgreSQL configurado em `.env`. É preciso ter o cliente
+`psql` no PATH e acesso ao banco administrativo `postgres` com um usuário
+capaz de criar e remover bancos e atribuir a propriedade a `DB_USERNAME`.
+Por padrão, o `psql` usa o usuário `postgres` e a conexão local. Se necessário,
+configure `PGUSER`, `PGHOST` e `PGPORT` para o mesmo servidor PostgreSQL da API.
+O comando cria um banco `istore_e2e_*`, executa migrations e seeds e remove o
+banco temporário ao final da suíte.
+
 ## Scripts disponíveis
 
 | Script                  | Descrição                                  |
